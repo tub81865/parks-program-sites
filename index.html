@@ -1,0 +1,80 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>GeoJSON Assignment</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+
+  <style>
+    body { margin: 0; }
+    #map { height: 100vh; }
+  </style>
+</head>
+
+<body>
+
+<div id="map"></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="./parks_sites.js"></script>
+
+<script>
+  const map = L.map('map').setView([39.9526, -75.1652], 11);
+
+  const accessToken = "pk.eyJ1IjoicHJlcDhyZXAiLCJhIjoiY21sbzl4Z2tlMTFybDNlb29zZ3hmbW5tMiJ9.c9cp2Vx386QnAIlkpEPXzA";
+const styleId = "mapbox/light-v11";
+
+
+L.tileLayer(
+  `https://api.mapbox.com/styles/v1/${styleId}/tiles/512/{z}/{x}/{y}?access_token=${accessToken}`,
+  {
+    tileSize: 512,
+    zoomOffset: -1,
+    maxZoom: 19,
+    attribution:
+      '&copy; <a href="https://www.openstreetmap.org/copyright">OSM</a> ' +
+      '&copy; <a href="https://www.mapbox.com/">Mapbox</a>'
+  }
+).addTo(map);
+
+
+// Add GeoJSON (filtered to Frank Glavin Playground)
+const geoLayer = L.geoJSON(parksSites, {
+
+  // Leaflet docs: https://leafletjs.com/reference.html#geojson-pointtolayer
+  pointToLayer: function(feature, latlng) {
+    return L.circleMarker(latlng, {
+      radius: 6,
+      color: "green",
+      fillColor: "green",
+      fillOpacity: 0.8
+    });
+  },
+
+  // Leaflet docs: https://leafletjs.com/reference.html#geojson-filter
+  filter: function(feature) {
+    const name = (feature.properties.park_name || "").trim().toLowerCase();
+    return name === "frank glavin playground";
+  }
+
+}).addTo(map);
+// Example from Leaflet Documentation:
+// https://leafletjs.com/reference.html#control-scale
+// L.control.scale().addTo(map);
+
+// Example from Leaflet Documentation:
+// https://leafletjs.com/reference.html#map-doubleclickzoom
+// map.doubleClickZoom.disable();
+
+// Example from Leaflet Documentation:
+// https://leafletjs.com/reference.html#geojson-filter
+// filter: function(feature) { return true; }
+
+
+</script>
+
+</body>
+</html>
+
